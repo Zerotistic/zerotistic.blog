@@ -39,12 +39,18 @@ import { SITE } from "@/consts"
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
 
-  <!-- Pages render in the background on desktop hover (200ms) or pointerdown
-       (mobile taps & fast clicks), so navigation lands on a finished page.
+  <!-- Top-level nav links prerender eagerly once idle; all other internal
+       links prerender on hover (200ms) or pointerdown (taps & fast clicks).
        Feeds and files are skipped. -->
   <script type="speculationrules" is:inline>
     {
       "prerender": [
+        {
+          "where": {
+            "selector_matches": "[data-site-links] a:not([aria-current='page'])"
+          },
+          "eagerness": "eager"
+        },
         {
           "where": {
             "and": [

@@ -440,6 +440,78 @@ function initArtoriaTrigger() {
   }
 }
 
+function initLinkPrefetch() {
+  // Browsers with Speculation Rules already prerender eagerly / on hover.
+  if (HTMLScriptElement.supports?.("speculationrules")) return
+  const connection = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection
+  if (
+    connection?.saveData ||
+    matchMedia("(prefers-reduced-data: reduce)").matches
+  )
+    return
+
+  const warmed = new Set<string>([location.pathname])
+  const skipExt = /\.(xml|pdf|png|jpe?g|webp|avif|svg|mp4|zip|md|txt|json)$/i
+
+  const warm = (link: HTMLAnchorElement | null) => {
+    if (!link || link.target || link.hasAttribute("download")) return
+    if (link.relList.contains("nofollow")) return
+    let url: URL
+    try {
+      url = new URL(link.href)
+    } catch {
+      return
+    }
+    if (
+      url.origin !== location.origin ||
+      url.search ||
+      skipExt.test(url.pathname)
+    )
+      return
+    if (warmed.has(url.pathname)) return
+    warmed.add(url.pathname)
+    void fetch(url.pathname, {
+      headers: { Accept: "text/html" },
+      priority: "low",
+    } as RequestInit).catch(() => {
+      warmed.delete(url.pathname)
+    })
+  }
+
+  const linkOf = (event: Event) =>
+    event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>("a[href]")
+      : null
+
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "mouse") warm(linkOf(event))
+  })
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      warm(linkOf(event))
+    },
+    { passive: true },
+  )
+
+  // Warm the 6 top-level nav pages once the current page is idle.
+  const warmNav = () => {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-site-links] a:not([aria-current='page'])",
+    ))
+      warm(link)
+  }
+  const scheduleNav = () => {
+    if ("requestIdleCallback" in window)
+      window.requestIdleCallback(warmNav, { timeout: 1500 })
+    else setTimeout(warmNav, 300)
+  }
+  if (document.readyState === "complete") scheduleNav()
+  else addEventListener("load", scheduleNav, { once: true })
+}
+
 // Restoring a page from bfcache after navigating out of a modal dialog
 // should never leave the document stuck unscrollable.
 addEventListener("pageshow", (event) => {
@@ -455,3 +527,4 @@ initSidebarNav()
 initSearchTrigger()
 initAvalonTrigger()
 initArtoriaTrigger()
+initLinkPrefetch()

@@ -18,10 +18,14 @@ import { imagePlaceholders } from "./src/lib/image-placeholders"
 
 function gitLastMod(paths: string[]): string | undefined {
   try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...paths], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim()
+    const out = execFileSync(
+      "git",
+      ["log", "-1", "--format=%cI", "--", ...paths],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      },
+    ).trim()
     return out ? new Date(out).toISOString() : undefined
   } catch {
     return undefined
@@ -72,7 +76,14 @@ function buildLastModMap(): Map<string, string> {
   }
 
   const staticSources: [string, string[]][] = [
-    ["/about/", ["src/pages/about.astro", "src/data/ctf-history.ts", "src/data/favorites.ts"]],
+    [
+      "/about/",
+      [
+        "src/pages/about.astro",
+        "src/data/ctf-history.ts",
+        "src/data/favorites.ts",
+      ],
+    ],
     ["/work/", ["src/pages/work.astro", "src/data/work.ts"]],
     ["/mentions/", ["src/pages/mentions.astro", "src/data/mentions.ts"]],
   ]
@@ -99,6 +110,15 @@ export default defineConfig({
         avif: { quality: 62 },
         webp: { quality: 82 },
       },
+    },
+  },
+  vite: {
+    build: {
+      // Inline small page-only stylesheets (home, talks, work, mentions, cves)
+      // to eliminate a second serial round-trip on cold navigations, while
+      // keeping shared Layout/post CSS and all non-CSS assets external.
+      assetsInlineLimit: (filePath, content) =>
+        filePath.endsWith(".css") ? content.byteLength < 12288 : undefined,
     },
   },
   // Old Jekyll/Chirpy URLs that must keep resolving.
