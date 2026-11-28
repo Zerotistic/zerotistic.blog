@@ -31,3 +31,20 @@ page-nav {
 ::view-transition-new(root) {
   animation-duration: 200ms;
 }
+
+/* Keep text proportions natural instead of stretching bitmaps when a title
+   or date morphs between list size and article heading size. */
+::view-transition-old(.post-title),
+::view-transition-new(.post-title),
+::view-transition-old(.post-date),
+::view-transition-new(.post-date) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+::view-transition-old(.post-date),
+::view-transition-new(.post-date) {
+  object-position: left center;
+}

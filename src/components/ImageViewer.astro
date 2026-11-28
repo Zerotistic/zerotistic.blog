@@ -35,10 +35,16 @@
     margin: 0;
     padding: 64px 20px 24px;
     border: 0;
-    background: rgb(10 11 14 / 0.95);
+    background: rgb(10 11 14 / var(--viewer-bg, 0.95));
     color: white;
     overflow: auto;
+    overscroll-behavior: contain;
     cursor: zoom-out;
+    transition: background-color 220ms var(--ease-out);
+  }
+
+  .image-viewer[data-dragging] {
+    transition: none;
   }
 
   .image-viewer[open] {
@@ -56,6 +62,13 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    transition:
+      translate 220ms var(--ease-out),
+      scale 220ms var(--ease-out);
+  }
+
+  .image-viewer[data-dragging] img {
+    transition: none;
   }
 
   ::view-transition-group(enlarged-image) {

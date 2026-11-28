@@ -39,8 +39,9 @@ import { SITE } from "@/consts"
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
 
-  <!-- Pages render in the background while the pointer rests on their
-       link, so the click lands on a finished page. Feeds and files skipped. -->
+  <!-- Pages render in the background on desktop hover (200ms) or pointerdown
+       (mobile taps & fast clicks), so navigation lands on a finished page.
+       Feeds and files are skipped. -->
   <script type="speculationrules" is:inline>
     {
       "prerender": [

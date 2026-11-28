@@ -13,6 +13,25 @@ prose-content {
     font-size: var(--step--1);
     font-variant-numeric: tabular-nums;
 
+    &:is([data-overflow-start], [data-overflow-end]) {
+      --fade: 1.5rem;
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--fade-start, 0px),
+        #000 calc(100% - var(--fade-end, 0px)),
+        transparent
+      );
+    }
+
+    &[data-overflow-start] {
+      --fade-start: var(--fade);
+    }
+
+    &[data-overflow-end] {
+      --fade-end: var(--fade);
+    }
+
     thead {
       border-block-end: 1.5px solid var(--table-border);
     }

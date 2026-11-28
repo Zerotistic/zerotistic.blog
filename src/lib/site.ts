@@ -370,8 +370,10 @@ function initAvalonTrigger() {
   const wide = matchMedia("(width >= 64rem)")
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   let started = false
+  let scheduled = false
 
   const start = () => {
+    scheduled = false
     if (started || !wide.matches || reduced.matches) return
     started = true
     wide.removeEventListener("change", schedule)
@@ -382,7 +384,8 @@ function initAvalonTrigger() {
   }
 
   const schedule = () => {
-    if (started || !wide.matches || reduced.matches) return
+    if (started || scheduled || !wide.matches || reduced.matches) return
+    scheduled = true
     const run = () => {
       if ("requestIdleCallback" in window)
         window.requestIdleCallback(start, { timeout: 1000 })
@@ -436,6 +439,12 @@ function initArtoriaTrigger() {
     for (const element of companions) observer.observe(element)
   }
 }
+
+// Restoring a page from bfcache after navigating out of a modal dialog
+// should never leave the document stuck unscrollable.
+addEventListener("pageshow", (event) => {
+  if (event.persisted) document.documentElement.style.overflow = ""
+})
 
 initTouchFeedback()
 initTooltips()

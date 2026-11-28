@@ -53,9 +53,13 @@ function initScrollToTop() {
     )
   update()
 
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   document.addEventListener("click", (event) => {
     if (!(event.target as Element).closest("[data-scroll-top]")) return
-    window.scrollTo({ top: 0 })
+    window.scrollTo({
+      top: 0,
+      behavior: reduced.matches ? "auto" : "smooth",
+    })
     // Keep keyboard users at the top too, not on a button at the bottom.
     main?.focus({ preventScroll: true })
   })
@@ -959,10 +963,21 @@ function initImageViewerTrigger() {
       )
       img.before(trigger)
       trigger.append(img)
-      trigger.addEventListener("pointerenter", () => void load(), {
-        once: true,
-      })
-      trigger.addEventListener("focus", () => void load(), { once: true })
+      let warmed = false
+      const warm = () => {
+        if (warmed) return
+        warmed = true
+        void load()
+        if (img.src && img.currentSrc && img.currentSrc !== img.src) {
+          const preload = new Image()
+          preload.decoding = "async"
+          preload.fetchPriority = "low"
+          preload.src = img.src
+          void preload.decode().catch(() => {})
+        }
+      }
+      trigger.addEventListener("pointerenter", warm, { once: true })
+      trigger.addEventListener("focus", warm, { once: true })
       trigger.addEventListener("click", () => {
         void load().then((m) => m.openImageViewer(img))
       })
@@ -994,7 +1009,6 @@ function initLinkPreviewsTrigger() {
     return
 
   const touch = matchMedia("(hover: none), (pointer: coarse), (width < 40rem)")
-  let loading: Promise<typeof import("./link-previews-ui")> | undefined
 
   const cleanup = () => {
     document.removeEventListener("pointerover", onHover)
@@ -1007,8 +1021,8 @@ function initLinkPreviewsTrigger() {
     kind: "hover" | "focus"
   }) => {
     cleanup()
-    void (loading ??= import("./link-previews-ui")).then(
-      ({ initLinkPreviews }) => initLinkPreviews(initial),
+    void import("./link-previews-ui").then(({ initLinkPreviews }) =>
+      initLinkPreviews(initial),
     )
   }
 
@@ -1048,6 +1062,56 @@ function initLinkPreviewsTrigger() {
   }
 }
 
+function initTableScrollEdges() {
+  const tables = [
+    ...document.querySelectorAll<HTMLElement>("prose-content table"),
+  ]
+  if (!tables.length) return
+
+  const pending = new Set<HTMLElement>()
+  let frame = 0
+
+  const flush = () => {
+    frame = 0
+    const updates = [...pending].flatMap((table) => {
+      const { scrollLeft, scrollWidth, clientWidth } = table
+      if (!clientWidth) return []
+      return [
+        {
+          table,
+          start: scrollLeft > 1,
+          end: scrollWidth - clientWidth - scrollLeft > 1,
+          overflowing: scrollWidth > clientWidth + 1,
+        },
+      ]
+    })
+    pending.clear()
+    for (const { table, start, end, overflowing } of updates) {
+      table.toggleAttribute("data-overflow-start", start)
+      table.toggleAttribute("data-overflow-end", end)
+      table.tabIndex = overflowing ? 0 : -1
+      if (overflowing) table.setAttribute("aria-label", "Scrollable table")
+      else table.removeAttribute("aria-label")
+    }
+  }
+
+  const schedule = (table: HTMLElement) => {
+    pending.add(table)
+    if (!frame) frame = requestAnimationFrame(flush)
+  }
+
+  const resize = new ResizeObserver((entries) => {
+    for (const entry of entries) schedule(entry.target as HTMLElement)
+  })
+  for (const table of tables) {
+    resize.observe(table)
+    table.addEventListener("scroll", () => schedule(table), { passive: true })
+  }
+  document.fonts.ready.then(() => {
+    for (const table of tables) schedule(table)
+  })
+}
+
 function initSeriesReaderTrigger() {
   if (!document.querySelector("article[data-embedded]")) return
   void import("./series-reader").then(({ initSeriesReader }) =>
@@ -1058,6 +1122,7 @@ function initSeriesReaderTrigger() {
 initScrollToTop()
 initResumeReading()
 initCodeTools()
+initTableScrollEdges()
 initHeadingLinks()
 initTableOfContents()
 initDepthDial()

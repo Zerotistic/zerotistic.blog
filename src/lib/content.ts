@@ -26,10 +26,10 @@ export const titleHtml = (title: string) =>
 
 /** A post's title keeps one view-transition-name from list to article. */
 export const titleTransition = (id: string) =>
-  `view-transition-name: post-${id.replace(/[^a-z0-9-]/gi, "-")}`
+  `view-transition-name: post-${id.replace(/[^a-z0-9-]/gi, "-")}; view-transition-class: post-title`
 
 export const dateTransition = (id: string) =>
-  `view-transition-name: date-${id.replace(/[^a-z0-9-]/gi, "-")}`
+  `view-transition-name: date-${id.replace(/[^a-z0-9-]/gi, "-")}; view-transition-class: post-date`
 
 export const pageTitle = (title: string) =>
   `${titleText(title)} | ${SITE.title}`
