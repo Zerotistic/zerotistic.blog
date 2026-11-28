@@ -3,7 +3,7 @@
   "type": "module",
   "version": "2.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "previews:update": "node scripts/update-link-previews.mjs",
@@ -16,32 +16,32 @@
     "format:check": "biome format ."
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.3.2",
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/markdown-satteri": "^0.3.8",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
     "@expressive-code/plugin-collapsible-sections": "^0.42.0",
     "@expressive-code/plugin-line-numbers": "^0.42.0",
-    "@fontsource/ibm-plex-mono": "^5.2.5",
-    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@resvg/resvg-js": "^2.6.2",
-    "astro": "^7.3.3",
+    "astro": "^7.4.13",
     "github-slugger": "^2.0.0",
-    "hast-util-select": "^6.0.4",
-    "hast-util-to-html": "^9.0.5",
-    "hastscript": "^9.0.1",
-    "satori": "^0.12.2",
-    "satteri": "0.9.4",
-    "satteri-expressive-code": "^0.1.15",
-    "sharp": "^0.35.4",
-    "temml": "^0.13.3"
+    "hast-util-select": "^6.0.5",
+    "hast-util-to-html": "^9.0.7",
+    "hastscript": "^9.0.3",
+    "satori": "^0.33.5",
+    "satteri": "^0.10.5",
+    "satteri-expressive-code": "^0.1.32",
+    "sharp": "^0.35.5",
+    "temml": "^0.13.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@biomejs/biome": "^2.5.1",
+    "@astrojs/check": "^0.9.12",
+    "@biomejs/biome": "^2.6.9",
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
-    "linkedom": "^0.18.13",
-    "mdast-util-to-hast": "^13.2.1",
+    "linkedom": "^0.18.15",
+    "mdast-util-to-hast": "^13.2.2",
     "typescript": "^6.0.3"
   }
 }
