@@ -76,6 +76,20 @@ const productData: Product[] = [
     context: "Headless content management system",
     findings: [
       {
+        id: "GHSA-34c4-77m3-2p2j",
+        title: "Request metadata disclosure through admin server functions",
+        summary:
+          "Certain server function responses in Payload's Next.js admin integration could expose internal request metadata to unauthenticated users.",
+        published: "2026-12-04",
+        score: "6.9",
+        cvss: "4.0",
+        severity: "medium",
+        advisory: {
+          label: "GitHub advisory",
+          href: "https://github.com/payloadcms/payload/security/advisories/GHSA-34c4-77m3-2p2j",
+        },
+      },
+      {
         id: "GHSA-2qw6-cm49-277x",
         title: "Access-control bypass in Payload Jobs",
         summary:
