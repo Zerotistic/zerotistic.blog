@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/ImageViewer.astro"
+        ],
+        "createdAt": "2026-12-05T02:38:39.190Z",
+        "reason": "Agent: dialog image source is assigned at runtime from the selected article image before opening"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/LinkPreviews.astro"
+        ],
+        "createdAt": "2026-12-05T02:38:39.198Z",
+        "reason": "Agent: hidden preview image source is assigned at runtime only when preview data includes an image"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/components/CollectionShelf.astro"
+        ],
+        "createdAt": "2026-12-05T02:38:39.206Z",
+        "reason": "Agent: border is a literal book-spine detail on the collection shelf, not a rounded-card accent"
+      }
+    ]
+  }
+}
